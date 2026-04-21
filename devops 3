@@ -1,0 +1,81 @@
+✅ 1. Create app.py
+
+Open PowerShell:
+
+notepad app.py
+
+👉 Paste this correct complete code:
+
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+students = {}
+next_id = 1
+
+# Home route (avoid 404)
+@app.route('/')
+def home():
+    return "Flask Monolithic App Running!"
+
+# GET all students
+@app.route('/students', methods=['GET'])
+def get_students():
+    return jsonify(list(students.values()))
+
+# ADD student
+@app.route('/students', methods=['POST'])
+def add_student():
+    global next_id
+    data = request.get_json()
+
+    student = {
+        'id': next_id,
+        'name': data['name'],
+        'roll': data['roll']
+    }
+
+    students[next_id] = student
+    next_id += 1
+
+    return jsonify(student), 201
+
+# DELETE student
+@app.route('/students/<int:sid>', methods=['DELETE'])
+def delete_student(sid):
+    students.pop(sid, None)
+    return jsonify({'msg': 'Deleted'})
+
+# Main function
+if __name__ == '__main__':
+    app.run(debug=True)
+
+👉 Save and close Notepad
+
+✅ 2. Install Flask
+pip install flask
+✅ 3. Run the app
+python app.py
+
+👉 Output:
+
+Running on http://127.0.0.1:5000/
+
+⚠ Keep this terminal OPEN
+
+✅ 4. Open NEW PowerShell (important)
+✅ 5. Test API
+🔹 Add Student
+Invoke-RestMethod -Uri http://127.0.0.1:5000/students -Method POST -Headers @{"Content-Type"="application/json"} -Body '{"name":"Alice","roll":"CS001"}'
+🔹 Get Students
+Invoke-RestMethod -Uri http://127.0.0.1:5000/students
+
+👉 Output:
+
+[
+  {
+    "id": 1,
+    "name": "Alice",
+    "roll": "CS001"
+  }
+]
